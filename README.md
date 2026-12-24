@@ -39,7 +39,8 @@ python3 build.py          # dist/app (instalable), dist/CronoActiv.html (página
 python3 build.py raiz     # además copia la app a la raíz del repositorio para GitHub Pages
 ```
 
-Para publicar una versión nueva: sube `CA.VERSION` en `fuente/src/01_util.js`, ejecuta `python3 build.py raiz` y sube los cambios.
+Para publicar una versión nueva: sube `CA.VERSION` en `fuente/src/01_util.js`, ejecuta `python3 build.py raiz` y sube los cambios a `main`.
+GitHub Pages publica desde la rama `main`, carpeta raíz, y tarda cerca de un minuto en actualizarse.
 El nombre de la caché del modo sin conexión cambia solo con cada construcción.
 
 ## Probar
@@ -51,6 +52,7 @@ CA_REAL=1 node --test pruebas/unit/06_nube_real.test.mjs   # contra el servidor 
 python3 pruebas/validar_export.py                   # abre los archivos exportados con herramientas independientes
 pruebas/levantar_pg.sh                              # Postgres local desechable para el QR vivo
 python3 pruebas/e2e/bateria.py                      # Chrome: celular, tableta y PC
+python3 pruebas/e2e/publicada.py                    # la app ya publicada, con el servidor real; borra lo que crea
 ```
 
 ## Servidor del QR vivo
