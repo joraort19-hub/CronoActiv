@@ -30,7 +30,7 @@
     });
     const mb = doc.membrete;
     const hayMb = mb.lineas.some(Boolean) || mb.pie || mb.firmas.length;
-    const membrete = hayMb ? [recortaCola(mb.lineas.slice(), esVacio), mb.pie || '', mb.firmas.map(function (f) { return [f.rol, f.nombre, f.cargo]; })] : 0;
+    const membrete = (hayMb && opc.membrete !== false) ? [recortaCola(mb.lineas.slice(), esVacio), mb.pie || '', mb.firmas.map(function (f) { return [f.rol, f.nombre, f.cargo]; })] : 0;
     let base = 0;
     if (opc.base !== false && doc.base) base = [U.aDia(doc.base.fecha) - d0, doc.acts.map(function (a) { const b = doc.base.acts[a.id]; return b ? [b[0] - d0, b[1] - d0] : 0; })];
     const out = [FORMATO, doc.titulo, d0, cal, doc.fases.map(function (f) { return [f.nombre, f.color]; }), acts, doc.org || '', doc.descripcion || '', membrete, base, doc.rev || 1];
@@ -95,9 +95,10 @@
     return C.deCompacto(x);
   };
 
-  /* Huella corta del contenido (SHA-256): cambia si cambia cualquier dato del cronograma. */
+  /* Huella corta del contenido (SHA-256): cambia si cambia el título, una fecha, un avance o cualquier dato
+     de las actividades. No depende del membrete ni de las firmas, para que el impreso y el QR coincidan. */
   C.huella = function (doc) {
-    const c = C.compacto(doc, { base: false });
+    const c = C.compacto(doc, { base: false, membrete: false });
     c[10] = 0;
     const h = U.sha256hex(JSON.stringify(c)).slice(0, 8).toUpperCase();
     return h.slice(0, 4) + '-' + h.slice(4);
@@ -111,7 +112,7 @@
   };
   /* Partes para un QR de dos segmentos: prefijo en modo byte y carga en modo alfanumérico. */
   C.partesQR = async function (doc, base, opc) {
-    const b = await C.empacar(doc, Object.assign({ base: false }, opc || {}));
+    const b = await C.empacar(doc, Object.assign({ base: false, membrete: false }, opc || {}));
     return { prefijo: base + '#q=', carga: U.b43(b) + U.control(b), bytes: b.length };
   };
   C.RE_ID = /^[A-Za-z0-9_-]{16,32}$/;
