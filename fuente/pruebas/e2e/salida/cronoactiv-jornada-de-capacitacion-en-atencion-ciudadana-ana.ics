@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CronoActiv//Cronograma//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Jornada de capacitación en atención ciudadana
+BEGIN:VEVENT
+UID:xh67-rvbqzsbhja@cronoactiv
+DTSTAMP:20261224T214401Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270116
+SUMMARY:Taller
+DESCRIPTION:Jornada de capacitación en atención ciudadana · Dirección d
+ e Personal\nResponsable: Ana\nDuración: 2 días hábiles (14–15 ene 202
+ 7)\nAvance: 0 %
+TRANSP:TRANSPARENT
+CATEGORIES:Ejecución
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Taller
+TRIGGER;RELATED=START:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:6te7-rvbqzsbhja@cronoactiv
+DTSTAMP:20261224T214401Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:◆ Entrega de constancias
+DESCRIPTION:Jornada de capacitación en atención ciudadana · Dirección d
+ e Personal\nResponsable: Ana\nHito\nAvance: 0 %
+TRANSP:TRANSPARENT
+CATEGORIES:Ejecución
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Entrega de constancias
+TRIGGER;RELATED=START:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

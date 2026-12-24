@@ -125,8 +125,9 @@
     o.rev = ent(d.rev, 1, 1e9, 1);
     const nb = d.nube;
     if (nb && typeof nb === 'object' && /^[A-Za-z0-9_-]{16,32}$/.test(nb.id || '') && typeof nb.k === 'string') {
-      o.nube = { id: nb.id, k: txt(nb.k, 64), te: txt(nb.te, 64), ta: txt(nb.ta, 64), version: ent(nb.version, 0, 1e9, 0), seq: ent(nb.seq, 0, 9e15, 0), pendiente: !!nb.pendiente, t: ent(nb.t, 0, 9e15, 0) };
+      o.nube = { id: nb.id, k: txt(nb.k, 64), te: txt(nb.te, 64), ta: txt(nb.ta, 64), version: ent(nb.version, 0, 1e9, 0), seq: ent(nb.seq, 0, 9e15, 0), pendiente: !!nb.pendiente, t: ent(nb.t, 0, 9e15, 0), sa: !!nb.sa };
     }
+    if (d.ejemplo === true) o.ejemplo = true;
     return o;
   };
 

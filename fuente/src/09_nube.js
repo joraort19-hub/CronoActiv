@@ -6,8 +6,11 @@
 
   N.hayCripto = function () { return !!(globalThis.crypto && crypto.subtle); };
   N.configurada = function () { const c = CA.config.nube; return !!(c && c.url && c.clave); };
-  N.activa = function () { return N.configurada() && N.hayCripto() && typeof fetch === 'function'; };
+  /* La vista de prueba dentro de Claude no puede conectarse a otros servidores. */
+  N.aislada = function () { return !!(globalThis.claude && typeof globalThis.claude.use === 'function'); };
+  N.activa = function () { return N.configurada() && N.hayCripto() && typeof fetch === 'function' && !N.aislada(); };
   N.motivo = function () {
+    if (N.aislada()) return 'Esta vista de prueba dentro de Claude no puede conectarse al servidor. El QR vivo funciona en la app publicada y en el archivo CronoActiv.html.';
     if (!N.configurada()) return 'El servidor del QR vivo todavía no está activado en esta instalación.';
     if (!N.hayCripto()) return 'Este navegador no permite cifrar aquí. Abre la app desde su dirección https.';
     return '';

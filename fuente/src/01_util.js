@@ -76,7 +76,7 @@
   };
   U.deDia = function (n) { const p = U.partes(n); return p.a + '-' + p2(p.m) + '-' + p2(p.d); };
   U.hoy = function () {
-    if (U._hoyFijo) return U._hoyFijo; // para pruebas
+    if (globalThis.CA_HOY) return globalThis.CA_HOY; // fecha fija para pruebas
     const d = new Date();
     return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
   };

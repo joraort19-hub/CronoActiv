@@ -104,7 +104,7 @@
       const xh = xd(plan.hoy) + dw / 2;
       p.linea(xh, yf, xh, y0 + alto, t.acento, 1.1);
       if (dw >= ts * 1.35) {
-        const wp = Math.max(dw, ts * 1.5);
+        const wp = Math.min(Math.max(dw, ts * 1.5), ts * 2.4);
         p.rect(xh - wp / 2, ty - ts * 0.92, wp, ts * 1.25, { relleno: t.acento, radio: ts * 0.3 });
         p.texto(String(U.partes(plan.hoy).d), xh, ty, { tam: ts, negrita: true, color: '#FFFFFF', alin: 'centro' });
       } else p.rombo(xh, yf, tam * 0.36, t.acento);
