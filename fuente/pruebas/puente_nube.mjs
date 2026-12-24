@@ -3,7 +3,7 @@
 // Uso: node puente_nube.mjs [puerto]   (PG en /tmp, puerto 54329)
 import http from 'node:http';
 import { createRequire } from 'node:module';
-const require = createRequire('/home/claude/vend/');
+const require = createRequire(process.env.CA_NODE_MODULES || '/home/claude/vend/'); // carpeta con node_modules (pg, jspdf)
 const pg = require('pg');
 const puerto = +(process.argv[2] || 54330);
 const pool = new pg.Pool({ host: '/tmp', port: 54329, user: 'puente', database: 'cronoactiv', max: 4 });

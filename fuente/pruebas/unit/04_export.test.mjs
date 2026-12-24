@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { cargar, ejemplo, RAIZ } from './cargar.mjs';
-const require = createRequire('/home/claude/vend/');
+const require = createRequire(process.env.CA_NODE_MODULES || '/home/claude/vend/'); // carpeta con node_modules (pg, jspdf)
 globalThis.jspdf = require('jspdf');
 const CA = cargar(19), U = CA.util, M = CA.modelo, E = CA.exp;
 const SAL = path.join(RAIZ, 'pruebas/salida');

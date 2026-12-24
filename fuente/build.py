@@ -3,17 +3,22 @@
 
     python3 build.py            -> las tres salidas en ../dist/
     python3 build.py app        -> solo la app instalable
+    python3 build.py raiz       -> app instalable copiada a la raíz del repositorio (GitHub Pages)
 
 Salidas:
   dist/CronoActiv.html   Página única, con todo dentro. Se abre con doble clic.
   dist/app/              App instalable (index.html + sw.js + manifiesto + iconos). Es lo que se publica.
-  dist/artefacto/        Los mismos archivos sin unir, para la versión de prueba dentro de Claude.
+  dist/artefacto/        Los mismos archivos sin unir, para la versión de prueba dentro de Claude
+                         (allí las dos bibliotecas se cargan desde cdnjs).
 """
 import base64, hashlib, json, pathlib, re, shutil, sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 DIST = AQUI.parent / 'dist'
 VENDOR = ['qrcode.js', 'jspdf.umd.min.js']
+# Dentro de Claude las bibliotecas se cargan del CDN permitido (mismas versiones que las de vendor/).
+CDN = ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.js',
+       'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js']
 
 
 def leer(p):
@@ -73,6 +78,18 @@ def main():
     print('dist/app/            ', (app / 'index.html').stat().st_size // 1024, 'KB  versión', version, huella)
     if solo == 'app':
         return
+    if solo == 'raiz':
+        # Copia la app a la raíz del repositorio: es lo que sirve GitHub Pages.
+        raiz = AQUI.parent
+        for p in app.iterdir():
+            if p.is_dir():
+                (raiz / p.name).mkdir(exist_ok=True)
+                for q in p.iterdir():
+                    shutil.copy(q, raiz / p.name / q.name)
+            else:
+                shutil.copy(p, raiz / p.name)
+        print('raíz del repositorio actualizada')
+        return
 
     # 2) página única
     icono = base64.b64encode((AQUI / 'pwa' / 'iconos' / 'icono-32.png').read_bytes()).decode()
@@ -84,15 +101,13 @@ def main():
     art = DIST / 'artefacto'
     if art.exists():
         shutil.rmtree(art)
-    for d in ('css', 'js', 'vendor'):
+    for d in ('css', 'js'):
         (art / d).mkdir(parents=True)
     (art / 'css' / 'app.css').write_text(css, encoding='utf8')
-    for v in VENDOR:
-        shutil.copy(AQUI / 'vendor' / v, art / 'vendor' / v)
     for n in src:
         shutil.copy(AQUI / 'src' / n, art / 'js' / n)
     scripts = '<script>%s</script>\n' % build_js(False) + \
-        ''.join('<script src="vendor/%s"></script>\n' % v for v in VENDOR) + \
+        ''.join('<script src="%s"></script>\n' % u for u in CDN) + \
         ''.join('<script src="js/%s"></script>\n' % n for n in src)
     (art / 'index.html').write_text(pagina('<link rel="icon" href="data:image/png;base64,%s">\n<link rel="stylesheet" href="css/app.css">' % icono, scripts.rstrip()), encoding='utf8')
     print('dist/artefacto/      ', len(list(art.rglob('*.*'))), 'archivos')

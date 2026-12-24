@@ -5,7 +5,8 @@ import bateria as B
 from playwright.sync_api import sync_playwright
 s = servir(DIST / 'artefacto')
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+    import os
+    b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'], proxy={'server': os.environ['HTTPS_PROXY'], 'bypass': '127.0.0.1,localhost'})
     c = contexto(b, 'pc', hoy=False)
     c.add_init_script("window.CA_HOY='2027-01-20'; window.__guardados=[]; window.claude={use: async (n) => n === 'downloads' ? { save: async (o) => { window.__guardados.push([o.filename, o.data.size || o.data.length]); return {status:'saved'}; } } : null, hot: { snapshot(f){ window.__snap=f; }, ready(f){ f({}); } } };")
     err = []; p = pagina(c, errores=err); B.grupo_actual = 'artefacto'

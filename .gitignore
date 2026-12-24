@@ -1,5 +1,7 @@
 node_modules/
 dist/
 fuente/pruebas/salida/
+fuente/pruebas/e2e/salida/
+fuente/pruebas/e2e/capturas/
 __pycache__/
 *.pyc
