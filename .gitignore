@@ -1,0 +1,5 @@
+node_modules/
+dist/
+fuente/pruebas/salida/
+__pycache__/
+*.pyc
