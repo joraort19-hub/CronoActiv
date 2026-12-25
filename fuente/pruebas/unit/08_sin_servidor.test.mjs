@@ -32,6 +32,6 @@ test('el código de la app no nombra a ningún proveedor ni clave de servidor', 
     .concat([path.join(RAIZ, 'index.plantilla.html'), path.join(RAIZ, 'pwa/sw.js'), path.join(RAIZ, 'pwa/manifest.webmanifest')]);
   for (const f of archivos) {
     const t = fs.readFileSync(f, 'utf8');
-    assert.doesNotMatch(t, /supabase\.co|sb_publishable_|sb_secret_/i, path.basename(f));
+    assert.doesNotMatch(t, /supabase|sb_publishable_|sb_secret_/i, path.basename(f));
   }
 });

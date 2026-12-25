@@ -38,7 +38,8 @@ with sync_playwright() as pw:
         req = urllib.request.Request(URL + 'index.html?t=' + ESPERADA['huella'], headers={'Cache-Control': 'no-cache'})
         html = urllib.request.urlopen(req, timeout=30).read().decode('utf8')
         B.chk(len(html) > 500000 and not any(x in html.lower() for x in ('supabase', 'sb_publishable', 'sb_secret')), f'la página publicada ({len(html)} bytes) no nombra a Supabase ni lleva claves')
-        c3 = ctx('celular'); a = c3.new_page(); a.goto(URL + '#v=viejo123.' + 'A' * 43); a.wait_for_function('window.CA && CA.lista === true', timeout=20000); B.espera(a, "CA.app.modo === 'galeria'", 20000)
+        viejo = B.js(p, "CA.nube.enlaces(CA.nube.crearClaves(), CA.ui.plat.baseURL()).avance")
+        c3 = ctx('celular'); a = c3.new_page(); a.goto(viejo); a.wait_for_function('window.CA && CA.lista === true', timeout=20000); B.espera(a, "CA.app.modo === 'galeria'", 20000)
         B.chk('QR vivo está apagado' in a.locator('.avisos').inner_text(), 'un enlace en vivo antiguo explica que el QR vivo está apagado'); c3.close()
     else:
         B.acc(p, 'compartir'); B.hoja(p).locator('[name="tab"][value="vivo"]').check(force=True); p.wait_for_timeout(200); B.hoja(p).locator('#v-activar').click()

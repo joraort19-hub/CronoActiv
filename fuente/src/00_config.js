@@ -7,7 +7,7 @@
        archivo suelto o desde la versión de prueba dentro de Claude. */
     urlPublica: 'https://joraort19-hub.github.io/CronoActiv/',
     /* Servidor del QR vivo. Vacío = apagado: la app no ofrece el QR vivo ni se conecta a ningún servidor.
-       Para encenderlo, aplica backend/supabase.sql en un Postgres que publique las cuatro funciones ca_*
+       Para encenderlo, aplica el SQL de la carpeta backend/ en un Postgres que publique las cuatro funciones ca_*
        en <url>/rest/v1/rpc/ y escribe aquí su dirección y su clave pública (la que puede ir en el navegador). */
     nube: { url: '', clave: '' }
   };

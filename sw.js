@@ -1,6 +1,6 @@
 /* CronoActiv · service worker: deja la app disponible sin conexión.
    El QR vivo (otro dominio) nunca pasa por aquí: siempre va directo a la red. */
-const CACHE = 'cronoactiv-d71afce149';
+const CACHE = 'cronoactiv-5e9c0bc69f';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'iconos/icono-32.png', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
