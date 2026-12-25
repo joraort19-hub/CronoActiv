@@ -15,8 +15,13 @@ with sync_playwright() as pw:
     B.js(p, "CA.app.acc.exportar()"); B.hoja(p).locator('[data-e="xlsx"]').click(); p.wait_for_timeout(400)
     B.js(p, "CA.app.acc.exportar()"); B.hoja(p).locator('[data-e="pdf"]').click(); B.hoja(p).locator('[data-p="bajar"]').click(); p.wait_for_timeout(700)
     g = B.js(p, "window.__guardados"); B.chk(len(g) == 2 and g[0][0].endswith('.xlsx') and g[1][0].endswith('.pdf') and g[1][1] > 5000, f'dentro de Claude: las descargas pasan por la capacidad de descargas: {g}')
-    B.acc(p, 'compartir'); B.espera(p, "!!document.querySelector('.qr-caja svg')"); B.hoja(p).locator('[name="tab"][value="vivo"]').check(force=True); p.wait_for_timeout(120)
-    B.chk('no puede conectarse al servidor' in B.hoja(p).inner_text(), 'dentro de Claude: la pestaña de QR vivo explica por qué no está disponible'); B.cerrar_hojas(p)
+    B.acc(p, 'compartir'); B.espera(p, "!!document.querySelector('.qr-caja svg')")
+    if B.js(p, "CA.nube.configurada()"):
+        B.hoja(p).locator('[name="tab"][value="vivo"]').check(force=True); p.wait_for_timeout(120)
+        B.chk('no puede conectarse al servidor' in B.hoja(p).inner_text(), 'dentro de Claude: la pestaña de QR vivo explica por qué no está disponible')
+    else:
+        B.chk(B.hoja(p).locator('[name="tab"]').count() == 2 and 'QR vivo' not in B.hoja(p).inner_text(), 'dentro de Claude: sin servidor, compartir no ofrece el QR vivo')
+    B.cerrar_hojas(p)
     B.chk(B.js(p, "JSON.stringify(window.__snap())") == '{"doc":"' + B.js(p, "CA.app.doc.id") + '","vista":"gantt"}', 'dentro de Claude: guarda qué cronograma y vista estaban abiertos para sobrevivir a una republicación')
     B.chk(not err, f'sin errores: {err[:3]}'); b.close()
-print(f'artefacto: {B.ok} correctas, {B.fallas} fallas'); s.shutdown()
+print(f'artefacto: {B.ok} correctas, {B.fallas} fallas'); s.shutdown(); sys.exit(1 if B.fallas else 0)

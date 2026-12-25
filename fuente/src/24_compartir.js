@@ -91,7 +91,7 @@
   S.pintarEstado = function () {
     const el = document.getElementById('estado-nube');
     if (!el) return;
-    if (!S.vivo()) { el.innerHTML = ''; return; }
+    if (!S.vivo() || !N.configurada()) { el.innerHTML = ''; return; }
     const nb = app.doc.nube;
     const T = { ok: ['vivo', 'En vivo · v' + nb.version], pendiente: ['pend', 'Por publicar'], publicando: ['pend', 'Publicando…'], 'sin-red': ['mal', 'Sin conexión'], conflicto: ['mal', 'Versión en conflicto'], error: ['mal', 'No se publicó'], '': ['pend', N.activa() ? 'Por publicar' : 'QR vivo apagado'] };
     const t = T[S.estado] || T[''];
@@ -165,12 +165,16 @@
   }
   function abrirCompartir(pestana) {
     const doc = app.doc, plan = app.plan, base = P.baseURL();
+    /* Sin servidor configurado el QR vivo no se ofrece: la hoja queda con dos pestañas. */
+    const hayVivo = N.configurada();
     let tab = pestana || (doc.nube ? 'vivo' : 'copia'), tipoVivo = 'consulta';
+    if (tab === 'vivo' && !hayVivo) tab = 'copia';
     let actual = null; // { matriz, enlace, leyenda, sub, pieCartel }
     const h = UI.hoja({ titulo: 'Compartir', ancha: true, html: '' });
     const c = h.cuerpo;
     const tabs = function () {
-      return '<div class="segmentos tres" role="tablist">' + [['copia', 'QR sin internet'], ['vivo', 'QR vivo'], ['otros', 'Enlace o archivo']].map(function (x) { return '<label><input type="radio" name="tab" value="' + x[0] + '"' + (tab === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join('') + '</div>';
+      const lista = [['copia', 'QR sin internet'], ['vivo', 'QR vivo'], ['otros', 'Enlace o archivo']].filter(function (x) { return hayVivo || x[0] !== 'vivo'; });
+      return '<div class="segmentos' + (lista.length === 3 ? ' tres' : '') + '" role="tablist">' + lista.map(function (x) { return '<label><input type="radio" name="tab" value="' + x[0] + '"' + (tab === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join('') + '</div>';
     };
     const cajaQR = function (m, clase) { return '<div class="qr-caja ' + (clase || '') + '">' + Q.svg(m, { titulo: 'Código QR del cronograma' }) + '</div>'; };
     async function pinta() {
@@ -181,7 +185,7 @@
         const q = await C.partesQR(doc, base), m = Q.matriz(q.prefijo, q.carga, 'L'), lec = Q.lectura(m);
         const enlace = await C.enlace(doc, base);
         if (lec === 'excesivo') {
-          s += '<div class="franja alerta">' + ico('alerta') + '<p><b>Este cronograma es demasiado grande para un solo código.</b> Usa el QR vivo, o envía el enlace o el archivo desde la tercera pestaña.</p></div>';
+          s += '<div class="franja alerta">' + ico('alerta') + '<p><b>Este cronograma es demasiado grande para un solo código.</b> ' + (hayVivo ? 'Usa el QR vivo, o envía el enlace o el archivo desde la tercera pestaña.' : 'Envía el enlace o el archivo desde la pestaña «Enlace o archivo».') + '</p></div>';
         } else {
           actual = { matriz: m, enlace: enlace, leyenda: 'Escanea para abrir el cronograma', sub: 'El código lleva el cronograma dentro. Se abre en el navegador del teléfono, sin instalar nada y sin registrarse.', pieCartel: 'Copia del ' + U.fmt(plan.hoy) + '  ·  Huella ' + C.huella(doc) };
           s += '<div class="qr-dos">' + cajaQR(m) + '<div class="qr-info"><p class="parrafo"><b>Copia fiel de hoy.</b> El código contiene las ' + U.plural(doc.acts.length, 'actividad', 'actividades') + ': funciona sin internet y sin servidor. Si después cambias algo, hay que generar otro.</p>' +

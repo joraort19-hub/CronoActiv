@@ -1,14 +1,16 @@
-// Prueba contra el servidor real (Supabase). Solo corre con CA_REAL=1. Limpia todo lo que crea.
+// Prueba contra un servidor real del QR vivo. Limpia todo lo que crea.
+// La app se entrega sin servidor, así que solo corre si se le indica uno:
+//   CA_REAL=1 CA_NUBE_URL=https://... CA_NUBE_CLAVE=... node --test pruebas/unit/06_nube_real.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cargar, ejemplo } from './cargar.mjs';
-const REAL = process.env.CA_REAL === '1';
-const CA = cargar(9), U = CA.util, N = CA.nube;
-const cfg = CA.config.nube;
+const cfg = { url: process.env.CA_NUBE_URL || '', clave: process.env.CA_NUBE_CLAVE || '' };
+const REAL = process.env.CA_REAL === '1' && !!cfg.url && !!cfg.clave;
+const CA = cargar(9, REAL ? { nube: cfg } : undefined), U = CA.util, N = CA.nube;
 const rest = (ruta, opc = {}) => fetch(cfg.url + '/rest/v1/' + ruta, { ...opc, headers: { apikey: cfg.clave, Authorization: 'Bearer ' + cfg.clave, 'Content-Type': 'application/json', ...(opc.headers || {}) } });
 
 test('servidor real: ciclo completo y permisos', { skip: !REAL }, async () => {
-  assert.match(cfg.url, /^https:\/\/[a-z0-9]+\.supabase\.co$/);
+  assert.match(cfg.url, /^https:\/\//);
   const d = ejemplo(CA, 8);
   d.titulo = 'Prueba automática (se borra sola)';
   d.acts.forEach(a => { a.avance = 0; });

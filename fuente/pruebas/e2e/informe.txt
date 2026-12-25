@@ -1,13 +1,14 @@
 CronoActiv · batería de navegador · Chrome Google Chrome for Testing 159.0.8154.112
 Fecha simulada en la app: 2027-01-20
 
-arranque       19 correctas    0 fallas     2.1 s
-edicion        72 correctas    0 fallas    24.3 s
-vistas        378 correctas    0 fallas    42.5 s
-exportar       22 correctas    0 fallas     6.2 s
-qr             27 correctas    0 fallas     6.9 s
-vivo           34 correctas    0 fallas    10.8 s
-instalable     11 correctas    0 fallas     3.8 s
-robustez       13 correctas    0 fallas     6.3 s
+arranque       19 correctas    0 fallas     2.2 s
+edicion        72 correctas    0 fallas    25.5 s
+vistas        378 correctas    0 fallas    44.2 s
+exportar       22 correctas    0 fallas     7.3 s
+qr             27 correctas    0 fallas     7.6 s
+vivo           34 correctas    0 fallas    11.8 s
+sinservidor    14 correctas    0 fallas     5.8 s
+instalable     11 correctas    0 fallas     4.0 s
+robustez       13 correctas    0 fallas     6.7 s
 
-TOTAL         576 correctas    0 fallas   103.7 s
+TOTAL         590 correctas    0 fallas   115.7 s

@@ -3,7 +3,7 @@
   'use strict';
   const CA = (globalThis.CA = globalThis.CA || {});
   const U = (CA.util = {});
-  CA.VERSION = '1.0.0';
+  CA.VERSION = '1.0.1';
 
   // ---------- azar e identificadores ----------
   const ABC = 'abcdefghijkmnpqrstuvwxyz23456789'; // sin l, o, 0, 1

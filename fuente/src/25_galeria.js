@@ -92,7 +92,7 @@
           await A.guardar(d); h.cerrar(); app.lista = await A.lista(); app.pintar(); return UI.aviso('Copia creada');
         }
         if (o.dataset.o === 'borrar') {
-          const si = await UI.confirmar({ titulo: 'Eliminar cronograma', texto: 'Se borrará «' + d.titulo + '» de este dispositivo.' + (d.nube ? ' También dejará de funcionar su QR vivo.' : '') + ' Esta acción no se puede deshacer.', si: 'Eliminar', peligro: true });
+          const si = await UI.confirmar({ titulo: 'Eliminar cronograma', texto: 'Se borrará «' + d.titulo + '» de este dispositivo.' + (d.nube && CA.nube.configurada() ? ' También dejará de funcionar su QR vivo.' : '') + ' Esta acción no se puede deshacer.', si: 'Eliminar', peligro: true });
           if (!si) return;
           if (d.nube && CA.nube.activa()) { try { await CA.nube.borrar(d); } catch (err) { /* se limpiará después */ } }
           await A.borrar(id); h.cerrar(); app.lista = await A.lista(); app.pintar();

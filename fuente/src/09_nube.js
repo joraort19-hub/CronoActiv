@@ -10,8 +10,8 @@
   N.aislada = function () { return !!(globalThis.claude && typeof globalThis.claude.use === 'function'); };
   N.activa = function () { return N.configurada() && N.hayCripto() && typeof fetch === 'function' && !N.aislada(); };
   N.motivo = function () {
+    if (!N.configurada()) return 'El QR vivo está apagado en esta instalación de CronoActiv. Pide a quien te compartió el cronograma un QR sin internet, el enlace o el archivo.';
     if (N.aislada()) return 'Esta vista de prueba dentro de Claude no puede conectarse al servidor. El QR vivo funciona en la app publicada y en el archivo CronoActiv.html.';
-    if (!N.configurada()) return 'El servidor del QR vivo todavía no está activado en esta instalación.';
     if (!N.hayCripto()) return 'Este navegador no permite cifrar aquí. Abre la app desde su dirección https.';
     return '';
   };
@@ -54,6 +54,8 @@
 
   async function rpc(fn, args) {
     const c = CA.config.nube;
+    /* Sin servidor configurado no sale ninguna petición: ni siquiera a la dirección de la propia app. */
+    if (!N.configurada()) { const err = new Error('El QR vivo está apagado en esta instalación.'); err.apagado = true; throw err; }
     const ctl = new AbortController();
     const t = setTimeout(function () { ctl.abort(); }, 15000);
     let r;

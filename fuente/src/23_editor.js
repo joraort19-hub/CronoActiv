@@ -375,7 +375,7 @@
         return UI.aviso('Copia creada');
       }
       if (m === 'eliminar') {
-        const si = await UI.confirmar({ titulo: 'Eliminar cronograma', texto: 'Se borrará «' + d.titulo + '» de este dispositivo.' + (d.nube ? ' También dejará de estar disponible el QR vivo.' : '') + ' Esta acción no se puede deshacer.', si: 'Eliminar', peligro: true });
+        const si = await UI.confirmar({ titulo: 'Eliminar cronograma', texto: 'Se borrará «' + d.titulo + '» de este dispositivo.' + (d.nube && CA.nube.configurada() ? ' También dejará de estar disponible el QR vivo.' : '') + ' Esta acción no se puede deshacer.', si: 'Eliminar', peligro: true });
         if (!si) return;
         h.cerrar();
         if (d.nube && CA.nube.activa()) { try { await CA.nube.borrar(d); } catch (err) { /* queda en el servidor hasta su limpieza */ } }

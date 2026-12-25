@@ -474,7 +474,44 @@ def g_robustez(b):
     acc(s, 'inicio'); espera(s, "CA.app.modo === 'galeria'"); chk('respaldo' in s.locator('.pie-app').inner_text() and not e3, f'sin almacenamiento: avisa que hay que descargar respaldo, sin errores {e3[:2]}'); c3.close()
     chk(not err, f'sin errores de consola: {err[:3]}'); ctx.close()
 
-GRUPOS = [('arranque', g_arranque), ('edicion', g_edicion), ('vistas', g_vistas), ('exportar', g_exportar), ('qr', g_qr), ('vivo', g_vivo), ('instalable', g_instalable), ('robustez', g_robustez)]
+def g_sin_servidor(b):
+    """La app tal como se entrega: sin servidor del QR vivo. No lo ofrece ni se conecta a nada externo."""
+    fuera = []; err = []
+    def ctx(tam):
+        c = contexto(b, tam, hoy=False); c.add_init_script("window.CA_HOY='%s';" % HOY)
+        c.on('request', lambda r: fuera.append(r.url) if not r.url.startswith((BASE, 'data:', 'blob:')) else None); return c
+    c1 = ctx('celular'); p = pagina(c1, errores=err); preparar(p)
+    chk(js(p, "CA.config.nube.url") == '' and js(p, "CA.nube.configurada()") is False and js(p, "CA.nube.activa()") is False, 'la app se entrega sin servidor: QR vivo apagado')
+    acc(p, 'compartir'); espera(p, "!!document.querySelector('.qr-caja svg')"); h = hoja(p)
+    chk(h.locator('[name="tab"]').count() == 2 and h.locator('[name="tab"][value="vivo"]').count() == 0, 'compartir muestra dos pestañas: QR sin internet y Enlace o archivo')
+    chk('QR vivo' not in h.inner_text() and 'en vivo' not in h.inner_text().lower(), 'la hoja de compartir no menciona el QR vivo')
+    chk(not desborde(p), f'compartir con dos pestañas cabe en el celular: {desborde(p)[:2]}'); p.screenshot(path=str(CAP / 'sin-servidor-compartir-celular.png'))
+    f = bajar(p, lambda: h.locator('[data-q="png"]').click()); qr = leer_qr_img(f)
+    chk(len(qr) == 1 and qr[0].startswith(BASE + '#q='), 'el QR sin internet se sigue generando y leyendo'); cerrar_hojas(p)
+    chk(js(p, "document.getElementById('estado-nube').innerHTML") == '', 'no hay indicador de QR vivo en el encabezado')
+    # un cronograma que traía datos de QR vivo de antes: no intenta publicarse ni lo anuncia
+    js(p, "CA.app.cambiar(d => { d.nube = { id: 'viejo123', k: CA.util.b64(CA.util.azar(32)), te: 'x', ta: 'y', version: 3, seq: 0 }; })"); p.wait_for_timeout(600)
+    chk(js(p, "document.getElementById('estado-nube').innerHTML") == '', 'un cronograma con datos viejos de QR vivo no muestra indicador')
+    js(p, "CA.app.acc['compartir-vivo']()"); espera(p, "!!document.querySelector('.qr-caja svg')")
+    chk(hoja(p).locator('[name="tab"]:checked').get_attribute('value') == 'copia' and 'QR vivo' not in hoja(p).inner_text(), 'pedir la pestaña del QR vivo abre la del QR sin internet'); cerrar_hojas(p)
+    # cronograma enorme: las alternativas que ofrece existen
+    acc(p, 'inicio'); espera(p, "CA.app.modo === 'galeria'"); preparar(p, 400)
+    js(p, "CA.app.cambiar(d => d.acts.forEach((a, i) => { a.nombre = 'Actividad ' + i + ' ' + Math.random().toString(36).slice(2) + ' con un nombre largo y distinto'; }))")
+    acc(p, 'compartir'); p.wait_for_timeout(700); tx = hoja(p).inner_text()
+    chk('demasiado grande para un solo código' in tx and 'QR vivo' not in tx and 'Enlace o archivo' in tx, '400 actividades: ofrece el enlace o el archivo, no el QR vivo'); cerrar_hojas(p)
+    # quien abre un enlace en vivo viejo recibe una explicación y llega a la galería
+    en = js(p, "(() => { const e = CA.nube.enlaces(CA.nube.crearClaves(), CA.ui.plat.baseURL()); return [e.consulta, e.avance, e.impreso(2)]; })()")
+    for enlace, que in zip(en, ['de consulta', 'de avances', 'de un impreso']):
+        c2 = ctx('celular'); e2 = []; v = c2.new_page(); v.on('pageerror', lambda e: e2.append(str(e)))
+        v.goto(enlace); v.wait_for_function('window.CA && CA.lista === true', timeout=15000); espera(v, "CA.app.modo === 'galeria'")
+        chk('QR vivo está apagado' in v.locator('.avisos').inner_text() and not e2, f'un enlace en vivo antiguo ({que}) explica que el QR vivo está apagado y lleva al inicio: {e2[:1]}')
+        if que == 'de consulta': v.screenshot(path=str(CAP / 'sin-servidor-enlace-viejo-celular.png'))
+        c2.close()
+    p.wait_for_timeout(400)
+    chk(not fuera, f'ninguna petición sale a otro servidor: {sorted(set(u.split("/")[2] for u in fuera))[:4]}')
+    chk(not err, f'sin errores de consola: {err[:3]}'); c1.close()
+
+GRUPOS = [('arranque', g_arranque), ('edicion', g_edicion), ('vistas', g_vistas), ('exportar', g_exportar), ('qr', g_qr), ('vivo', g_vivo), ('sinservidor', g_sin_servidor), ('instalable', g_instalable), ('robustez', g_robustez)]
 
 def main():
     global grupo_actual

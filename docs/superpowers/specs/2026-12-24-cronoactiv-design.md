@@ -1,5 +1,9 @@
 # CronoActiv: diseño de la versión 1
 
+> **Nota de la versión 1.0.1 (24 de diciembre de 2026):** la app se publica sin servidor. El QR vivo descrito aquí
+> sigue en el código y probado contra un Postgres local, pero está apagado y no aparece en la interfaz.
+> Cómo encenderlo: sección «Servidor del QR vivo» del README.
+
 Fecha: 24 de diciembre de 2026.
 
 ## Intención

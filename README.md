@@ -4,7 +4,8 @@ App web para armar, compartir y dar seguimiento a cronogramas de actividades des
 Sin cuenta, sin instalación obligatoria y con modo sin conexión.
 
 - **App:** https://joraort19-hub.github.io/CronoActiv/
-- **Versión:** 1.0.0
+- **Versión:** 1.0.1
+- **Servidor:** ninguno. La app es una página estática y no se conecta a ningún servicio externo.
 
 ## Qué hace
 
@@ -13,8 +14,8 @@ Sin cuenta, sin instalación obligatoria y con modo sin conexión.
 - Actividades encadenadas: si una se recorre, las siguientes también.
 - Vistas Hoy, Lista, Gantt y Calendario; plan original contra plan actual; aviso de personas con dos actividades a la vez.
 - **QR sin internet:** el código lleva el cronograma completo dentro.
-- **QR vivo:** un código que siempre abre la versión vigente y, con el enlace de avances, permite marcar progreso desde el teléfono.
-  El contenido se cifra en el dispositivo (AES-GCM de 256 bits); el servidor solo guarda texto ilegible.
+- **QR vivo (apagado en esta versión):** un código que siempre abre la versión vigente y, con el enlace de avances, permite
+  marcar progreso desde el teléfono. Necesita un servidor; mientras no haya uno configurado, la app no lo ofrece.
 - Impresos verificables: el PDF lleva QR, versión y huella; al escanearlo se sabe si sigue vigente.
 - Exporta a PDF (carta u oficio, con membrete y firmas), Word, Excel, imagen, calendario (.ics) y CSV.
 
@@ -28,7 +29,7 @@ Sin cuenta, sin instalación obligatoria y con modo sin conexión.
 | `fuente/vendor/` | jsPDF 4.2.1, qrcode-generator 2.0.4 y las dos fuentes (licencias MIT y OFL). |
 | `fuente/build.py` | Construcción. |
 | `fuente/pruebas/` | Pruebas unitarias (Node), validación de archivos exportados y batería de navegador. |
-| `backend/supabase.sql` | Tablas y funciones del servidor del QR vivo. |
+| `backend/supabase.sql` | Tablas y funciones del servidor del QR vivo, para cuando se quiera encender. Hoy no está aplicado en ningún lado. |
 | `docs/` | Diseño y plan de la versión 1. |
 
 ## Construir
@@ -47,24 +48,41 @@ El nombre de la caché del modo sin conexión cambia solo con cada construcción
 
 ```bash
 cd fuente
-node --test pruebas/unit/*.test.mjs                 # lógica (30 pruebas; la del servidor real se omite sin CA_REAL)
-CA_REAL=1 node --test pruebas/unit/06_nube_real.test.mjs   # contra el servidor real; borra lo que crea
+pruebas/levantar_pg.sh && node pruebas/puente_nube.mjs &   # Postgres local desechable y puente, para las pruebas del QR vivo
+node --test pruebas/unit/*.test.mjs                 # lógica (33 pruebas; la del servidor real se omite si no se indica uno)
 python3 pruebas/validar_export.py                   # abre los archivos exportados con herramientas independientes
-pruebas/levantar_pg.sh                              # Postgres local desechable para el QR vivo
-python3 pruebas/e2e/bateria.py                      # Chrome: celular, tableta y PC
-python3 pruebas/e2e/publicada.py                    # la app ya publicada, con el servidor real; borra lo que crea
+python3 pruebas/e2e/bateria.py                      # Chrome: celular, tableta y PC (incluye el estado sin servidor)
+python3 pruebas/e2e/publicada.py                    # la app ya publicada: sin servidor y sin peticiones a otros dominios
+```
+
+Las pruebas del QR vivo usan un Postgres local, no un servicio externo. Para probar contra un servidor real, indícalo por
+variables de entorno (nada de esto se guarda en el código):
+
+```bash
+CA_REAL=1 CA_NUBE_URL=https://... CA_NUBE_CLAVE=... node --test pruebas/unit/06_nube_real.test.mjs
+CA_NUBE_URL=https://... CA_NUBE_CLAVE=... python3 pruebas/e2e/real_vivo.py
 ```
 
 ## Servidor del QR vivo
 
-Proyecto de Supabase `CronoActiv`. La dirección y la clave publicable están en `fuente/src/00_config.js`.
-La clave publicable está pensada para ir en el navegador: solo permite llamar a `ca_publicar`, `ca_leer`,
-`ca_avance` y `ca_borrar`. Las tablas tienen RLS sin políticas, así que nadie las lee ni escribe directamente.
-Para usar otro servidor, aplica `backend/supabase.sql` y cambia esos dos valores.
+**Apagado.** Desde la versión 1.0.1 la app no trae servidor: `nube` está vacío en `fuente/src/00_config.js`, la hoja de
+compartir no muestra la pestaña del QR vivo y ninguna petición sale del dominio de la app. Todo lo demás funciona igual.
+
+El código del QR vivo sigue en el repositorio y está probado contra un Postgres local. Para encenderlo:
+
+1. Aplica `backend/supabase.sql` en un Postgres que publique sus funciones en `<url>/rest/v1/rpc/` (Supabase lo hace así;
+   en un servidor propio sirve PostgREST detrás de un proxy con esa ruta).
+2. Escribe la dirección y la clave pública en `nube` dentro de `fuente/src/00_config.js`.
+3. Construye y publica.
+
+La clave pública está pensada para ir en el navegador: solo permite llamar a `ca_publicar`, `ca_leer`, `ca_avance` y
+`ca_borrar`. Las tablas tienen RLS sin políticas, así que nadie las lee ni escribe directamente, y el contenido viaja
+cifrado desde el dispositivo (AES-GCM de 256 bits).
 
 ## Límites conocidos
 
-- El QR sin internet admite hasta unas 150 actividades de nombres normales; con más, la app ofrece el QR vivo, el enlace o el archivo.
+- El QR sin internet admite hasta unas 150 actividades de nombres normales; con más, la app ofrece el enlace o el archivo.
 - El PDF usa Helvetica: los emojis y símbolos fuera de Latin-1 se sustituyen o se omiten.
 - En el Gantt las barras no se arrastran; las fechas se cambian en la hoja de la actividad.
-- El QR vivo no tiene cuentas: quien tenga el enlace de avances puede marcar avances. El autor puede apagarlos o dejar de compartir.
+- Sin QR vivo, quien escanea ve la copia del día en que se generó el código; para saber si sigue vigente se compara la huella del impreso.
+- Cuando se encienda, el QR vivo no tendrá cuentas: quien tenga el enlace de avances podrá marcar avances. El autor puede apagarlos o dejar de compartir.

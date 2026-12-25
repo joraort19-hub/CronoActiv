@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Prueba del QR vivo en Chrome contra el servidor real (Supabase). Borra lo que crea."""
-import sys, os, pathlib
+"""Prueba del QR vivo en Chrome contra un servidor real. Borra lo que crea.
+La app se entrega sin servidor; para correrla: CA_NUBE_URL=https://... CA_NUBE_CLAVE=... python3 real_vivo.py"""
+import sys, os, pathlib, json
+NUBE = {'url': os.environ.get('CA_NUBE_URL', ''), 'clave': os.environ.get('CA_NUBE_CLAVE', '')}
+if not (NUBE['url'] and NUBE['clave']): print('real_vivo: omitida (no se indicó servidor con CA_NUBE_URL y CA_NUBE_CLAVE)'); sys.exit(0)
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from comun import *
 import bateria as B
@@ -9,12 +12,12 @@ s = servir()
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'], proxy={'server': os.environ['HTTPS_PROXY'], 'bypass': '127.0.0.1,localhost'})
     def ctx(tam):
-        c = contexto(b, tam, hoy=False); c.add_init_script("window.CA_HOY='%s';" % HOY); return c
+        c = contexto(b, tam, hoy=False); c.add_init_script("window.CA_HOY='%s'; window.CA_CONFIG={nube:%s};" % (HOY, json.dumps(NUBE))); return c
     B.grupo_actual = 'real'
     err = []; c1 = ctx('pc'); p = pagina(c1, errores=err); B.preparar(p)
-    B.chk(B.js(p, "CA.config.nube.url").endswith('.supabase.co') and B.js(p, "CA.nube.activa()"), 'la app apunta al servidor real y el QR vivo está encendido')
+    B.chk(B.js(p, "CA.config.nube.url") == NUBE['url'] and B.js(p, "CA.nube.activa()"), 'la app apunta al servidor indicado y el QR vivo está encendido')
     B.acc(p, 'compartir'); B.hoja(p).locator('[name="tab"][value="vivo"]').check(force=True); p.wait_for_timeout(150); B.hoja(p).locator('#v-activar').click()
-    B.espera(p, "CA.app.doc.nube && CA.app.doc.nube.version === 1 && CA.sync.estado === 'ok'", 20000); B.chk(True, 'activar QR vivo publica la versión 1 en Supabase')
+    B.espera(p, "CA.app.doc.nube && CA.app.doc.nube.version === 1 && CA.sync.estado === 'ok'", 20000); B.chk(True, 'activar QR vivo publica la versión 1 en el servidor')
     en = B.js(p, "(() => { const e = CA.nube.enlaces(CA.app.doc.nube, CA.ui.plat.baseURL()); return { c: e.consulta, a: e.avance, i: e.impreso(1) }; })()"); B.cerrar_hojas(p)
     try:
         e2 = []; c2 = ctx('celular'); a = pagina(c2, en['a'], errores=e2)
